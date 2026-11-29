@@ -21,6 +21,7 @@ import HeaderComponent from './header';
 import FileThumbnail from '../components/file_thumbnail';
 import ContentImage from '../components/content_image';
 import { sanitizeImageUri } from '../tools/image_source';
+import { toAmount, toRate } from '../utils/price';
 
 const getLanguage = () => RNLocalize.getLocales()[0]?.languageCode || 'fr';
 const isVideoFile = url => ['.mp4', '.mov', '.avi', '.webm', '.mkv'].some(extension => url?.toLowerCase().includes(extension));
@@ -53,9 +54,10 @@ const WorkDataScreen = ({ route, navigation }) => {
     if (!workData?.consultation_price || !workData.currency?.currency_acronym || !userInfo?.currency?.currency_acronym) return '';
 
     const language = getLanguage();
-    let amount = Number(workData.consultation_price);
+    let amount = toAmount(workData.consultation_price);
+    if (!Number.isFinite(amount)) return '';
     const sourceCurrency = workData.currency.currency_acronym;
-    const targetCurrency = userInfo.currency.currency_acronym;
+    let targetCurrency = userInfo.currency.currency_acronym;
 
     if (sourceCurrency !== targetCurrency) {
       try {
@@ -63,9 +65,11 @@ const WorkDataScreen = ({ route, navigation }) => {
           `${API.boongo_url}/currencies_rate/find_currency_rate/${sourceCurrency}/${targetCurrency}`,
           { headers: { 'X-localization': language, Authorization: `Bearer ${userInfo.api_token}` } }
         );
-        amount *= Number(response.data?.data?.rate || 1);
+        const rate = toRate(response.data?.data?.rate);
+        if (rate) amount *= rate;
+        else targetCurrency = sourceCurrency;
       } catch (error) {
-
+        targetCurrency = sourceCurrency;
       }
     }
 

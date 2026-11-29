@@ -30,6 +30,7 @@ import useColors from '../../hooks/useColors';
 import {API} from '../../tools/constants';
 import {imageUri} from '../../tools/imageUri';
 import {formatPaymentAmount} from '../../utils/payment';
+import {toAmount, toRate} from '../../utils/price';
 const T = [
   ['works', 'Mes œuvres', 'book-open-page-variant-outline'],
   ['cart', 'Panier', 'cart-outline'],
@@ -149,7 +150,7 @@ export default function AccountScreen() {
       setCheckoutTotalsLoading(true);
       try {
         const rawServerTotal = u?.totals_unpaid?.grand_totals;
-        const serverTotal = Number(rawServerTotal);
+        const serverTotal = toAmount(rawServerTotal);
         if (rawServerTotal != null && Number.isFinite(serverTotal) && targetCurrency) {
           if (active) setCheckoutTotals({grand: {amount: serverTotal, currency: targetCurrency}});
           return;
@@ -163,7 +164,7 @@ export default function AccountScreen() {
           for (const item of group.items) {
             const sourceCurrency = item.currency?.currency_acronym;
             sourceCurrencies.add(sourceCurrency || '');
-            let itemAmount = Number(item[group.priceKey] || 0);
+            let itemAmount = toAmount(item[group.priceKey] || 0);
             if (!Number.isFinite(itemAmount) || (itemAmount && !sourceCurrency)) {
               throw new Error('Invalid cart amount');
             }
@@ -175,8 +176,8 @@ export default function AccountScreen() {
                   `${API.boongo_url}/currencies_rate/find_currency_rate/${sourceCurrency}/${targetCurrency}`,
                   {headers: h},
                 );
-                const rate = Number(response.data?.data?.rate);
-                if (!Number.isFinite(rate) || rate <= 0) throw new Error('Invalid currency rate');
+                const rate = toRate(response.data?.data?.rate);
+                if (!rate) throw new Error('Invalid currency rate');
                 rateCache.set(rateKey, rate);
               }
               itemAmount *= rateCache.get(rateKey);
@@ -235,8 +236,10 @@ export default function AccountScreen() {
             {item.k === 'subscription' ? item.type?.type_name : item.work_title}
           </Text>
           <Text style={{color: C.dark, marginTop: 4}}>
-            {item.k === 'subscription' ? item.price : item.consultation_price}{' '}
-            {item.currency?.currency_acronym}
+            {formatPaymentAmount(
+              item.k === 'subscription' ? item.price : item.consultation_price,
+              item.currency?.currency_acronym,
+            )}
           </Text>
         </View>
         <TouchableOpacity
