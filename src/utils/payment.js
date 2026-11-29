@@ -1,3 +1,4 @@
+import { toAmount } from './price';
 // Sans cible : paiement du panier. Avec { kind, id } : achat direct sans panier.
 export const purchaseUrl = (apiUrl, userId, target) => {
   const base = apiUrl.replace(/\/$/, '');
@@ -17,7 +18,7 @@ export const safePaymentUrl = value => {
 };
 
 export const formatPaymentAmount = (amount, currency) => {
-  const numericAmount = Number(amount);
+  const numericAmount = toAmount(amount);
   if (!Number.isFinite(numericAmount)) return 'Montant calculé automatiquement';
   return `${new Intl.NumberFormat('fr', { maximumFractionDigits: 2 }).format(numericAmount)} ${currency || ''}`.trim();
 };

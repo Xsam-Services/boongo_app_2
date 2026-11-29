@@ -9,9 +9,10 @@ import { API } from '../tools/constants';
 import HeaderComponent from './header';
 import EmptyListComponent from '../components/empty_list';
 import useColors from '../hooks/useColors';
+import { toAmount, toRate } from '../utils/price';
 
 const formatPrice = (amount, currency) => {
-  const numericAmount = Number(amount);
+  const numericAmount = toAmount(amount);
   if (!Number.isFinite(numericAmount)) return `— ${currency || ''}`.trim();
   return `${new Intl.NumberFormat('fr', { maximumFractionDigits: 0 }).format(numericAmount)} ${currency || ''}`.trim();
 };
@@ -66,15 +67,18 @@ export default function SubscriptionScreen({ route }) {
       for (const [category, offers] of Object.entries(grouped)) {
         for (const offer of offers || []) {
           const sourceCurrency = offer.currency?.currency_acronym;
-          let converted = Number(offer.price);
+          let converted = toAmount(offer.price);
+          let displayCurrency = targetCurrency || sourceCurrency;
           if (sourceCurrency && targetCurrency && sourceCurrency !== targetCurrency) {
             if (!rateCache.has(sourceCurrency)) {
-              const rateResponse = await axios.get(`${API.boongo_url}/currencies_rate/find_currency_rate/${sourceCurrency}/${targetCurrency}`, { headers });
-              rateCache.set(sourceCurrency, Number(rateResponse.data?.data?.rate || 1));
+              const rateResponse = await axios.get(`${API.boongo_url}/currencies_rate/find_currency_rate/${sourceCurrency}/${targetCurrency}`, { headers }).catch(() => null);
+              rateCache.set(sourceCurrency, toRate(rateResponse?.data?.data?.rate));
             }
-            converted *= rateCache.get(sourceCurrency);
+            const rate = rateCache.get(sourceCurrency);
+            if (rate) converted *= rate;
+            else displayCurrency = sourceCurrency;
           }
-          nextPrices[`${category}-${offer.id}`] = formatPrice(converted, targetCurrency || sourceCurrency);
+          nextPrices[`${category}-${offer.id}`] = formatPrice(converted, displayCurrency);
         }
       }
       setPrices(nextPrices);
