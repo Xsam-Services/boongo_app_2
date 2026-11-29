@@ -11,7 +11,10 @@
     "start:dev-client": "expo start --dev-client",
     "web": "expo start --web",
     "test": "jest",
-    "build:ios": "expo export --platform ios"
+    "build:ios": "expo export --platform ios",
+    "version:check": "node scripts/version.js check",
+    "version:set": "node scripts/version.js set",
+    "eas-build-pre-install": "node scripts/version.js check"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
