@@ -22,6 +22,7 @@ import FileThumbnail from '../components/file_thumbnail';
 import ContentImage from '../components/content_image';
 import { sanitizeImageUri } from '../tools/image_source';
 import { toAmount, toRate } from '../utils/price';
+import VerifiedBadge from '../components/verified_badge';
 
 const getLanguage = () => RNLocalize.getLocales()[0]?.languageCode || 'fr';
 const isVideoFile = url => ['.mp4', '.mov', '.avi', '.webm', '.mkv'].some(extension => url?.toLowerCase().includes(extension));
@@ -362,7 +363,7 @@ const WorkDataScreen = ({ route, navigation }) => {
                   <View style={[styles.ownerImage, styles.ownerFallback, { backgroundColor: COLORS.light_primary }]}><Icon name={work?.user_id ? 'account' : 'domain'} size={19} color={COLORS.primary} /></View>
                 )}
                 <View style={styles.ownerCopy}>
-                  <Text style={[styles.ownerName, { color: COLORS.black }]} numberOfLines={1}>{ownerName}</Text>
+                  <View style={styles.ownerNameRow}><Text style={[styles.ownerName, styles.shrink, { color: COLORS.black }]} numberOfLines={1}>{ownerName}</Text>{work?.user_id && owner?.is_premium === true ? <VerifiedBadge size={15} style={styles.ownerBadge} /> : null}</View>
                   {work?.created_at_explicit ? <Text style={[styles.ownerDate, { color: COLORS.dark }]} numberOfLines={1}>{`${t('work.publication_date')} ${work.created_at_explicit}`}</Text> : null}
                 </View>
                 <Icon name="chevron-right" size={21} color={COLORS.dark} />
@@ -409,6 +410,7 @@ const WorkDataScreen = ({ route, navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  ownerNameRow: { alignItems: 'center', flexDirection: 'row' }, shrink: { flexShrink: 1 }, ownerBadge: { marginLeft: 4 },
   screen: { flex: 1 },
   loadingState: { alignItems: 'center', flex: 1, justifyContent: 'center', paddingHorizontal: 42 },
   loadingIcon: { alignItems: 'center', borderRadius: 24, height: 88, justifyContent: 'center', width: 88 },

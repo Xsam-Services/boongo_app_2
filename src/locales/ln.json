@@ -619,5 +619,23 @@
                 "many": "{{ count }} membres batié ba œuvres ya sika."
             }
         }
+    },
+    "certification": {
+        "title": "Certification ya compte",
+        "lead": "Compte oyo ezali certifiée ezalaka na badge pembeni ya kombo na yo mpe ekoki kotia ba œuvres ya kofuta. Pona pack moko, sima futa na mobile money to na carte.",
+        "cta": "Certifier compte na ngai",
+        "extend": "Bakisa certification",
+        "badge": "Compte certifiée",
+        "certified": "Compte na yo ezali certifiée.",
+        "not_certified": "Compte na yo ezali naino certifiée te.",
+        "status_error": "Statut ya certification ezali te sikoyo.",
+        "remaining": "Etikali mokolo {{count}} ya certification.",
+        "remaining_plural": "Etikali mikolo {{count}} ya certification.",
+        "ending_soon": "Certification na yo ekomi pene ya kosila : kanisa kobakisa yango.",
+        "months": "sanza {{count}}",
+        "months_plural": "sanza {{count}}",
+        "choose": "Pona pack oyo",
+        "unavailable": "Ba packs ya certification ezali te sikoyo.",
+        "paid_notice": "Ba œuvres ya kofuta ezali kaka mpo na ba comptes certifiées. Certifier compte na yo mpo na kotia ntalo."
     }
 }

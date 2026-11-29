@@ -4,6 +4,8 @@ export const purchaseUrl = (apiUrl, userId, target) => {
   const base = apiUrl.replace(/\/$/, '');
   if (target?.kind === 'consultation') return `${base}/work/purchase/${encodeURIComponent(target.id)}`;
   if (target?.kind === 'subscription') return `${base}/subscription/purchase/${encodeURIComponent(target.id)}`;
+  // Certification : target.id est la durée du pack (mois).
+  if (target?.kind === 'certification') return `${base}/user/${encodeURIComponent(userId)}/premium/activate`;
   return `${base}/cart/purchase/${encodeURIComponent(userId)}`;
 };
 

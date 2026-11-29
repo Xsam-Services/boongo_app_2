@@ -20,6 +20,8 @@ import { API, PADDING } from '../../tools/constants';
 import useColors from '../../hooks/useColors';
 import homeStyles from '../style';
 import HeaderComponent from '../header';
+import VerifiedBadge from '../../components/verified_badge';
+import { isPremiumUser } from '../../utils/certification';
 
 const SettingsScreen = () => {
   // =============== Colors ===============
@@ -237,6 +239,17 @@ const SettingsScreen = () => {
           <Image style={styles.avatar} source={{ uri: userInfo.avatar_url }} />
           <TouchableOpacity style={[styles.avatarEditButton, { backgroundColor: COLORS.primary }]} onPress={imagePick}>
             <Icon name='lead-pencil' size={20} color='white' />
+          </TouchableOpacity>
+        </View>
+
+        {/* Certification */}
+        <View style={[styles.formCard, { backgroundColor: COLORS.white, borderColor: COLORS.light_secondary }]}>
+          <View style={styles.certRow}>
+            {isPremiumUser(userInfo) ? <VerifiedBadge size={20} /> : <Icon name='shield-outline' size={20} color={COLORS.primary} />}
+            <Text style={[styles.certTitle, { color: COLORS.black }]}>{isPremiumUser(userInfo) ? t('certification.certified') : t('certification.not_certified')}</Text>
+          </View>
+          <TouchableOpacity onPress={() => navigation.navigate('Certification')} style={[styles.certButton, { backgroundColor: COLORS.primary }]}>
+            <Text style={styles.certButtonText}>{isPremiumUser(userInfo) ? t('certification.extend') : t('certification.cta')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -519,6 +532,7 @@ const SettingsScreen = () => {
 export default SettingsScreen;
 
 const styles = StyleSheet.create({
+  certRow: { alignItems: 'center', flexDirection: 'row', gap: 8 }, certTitle: { flex: 1, fontSize: 15, fontWeight: '800' }, certButton: { alignItems: 'center', borderRadius: 14, marginTop: 12, padding: 12 }, certButtonText: { color: '#fff', fontWeight: '800' },
   scrollContent: { padding: 16, paddingBottom: 36 },
   avatarSection: { alignItems: 'center', borderRadius: 24, borderWidth: 1, marginBottom: 16, paddingVertical: 20 },
   avatar: { borderRadius: 80, height: 160, width: 160 },

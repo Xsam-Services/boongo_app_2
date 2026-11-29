@@ -619,5 +619,23 @@
                 "many": "{{ count }} members published works."
             }
         }
+    },
+    "certification": {
+        "title": "Account certification",
+        "lead": "A certified account shows a badge next to your name and can publish paid works. Choose a pack, then pay by mobile money or card.",
+        "cta": "Certify my account",
+        "extend": "Extend certification",
+        "badge": "Certified account",
+        "certified": "Your account is certified.",
+        "not_certified": "Your account is not certified yet.",
+        "status_error": "Certification status is unavailable right now.",
+        "remaining": "{{count}} day of certification left.",
+        "remaining_plural": "{{count}} days of certification left.",
+        "ending_soon": "Your certification is ending soon: consider extending it.",
+        "months": "{{count}} month",
+        "months_plural": "{{count}} months",
+        "choose": "Choose this pack",
+        "unavailable": "Certification packs are not available right now.",
+        "paid_notice": "Paid works are reserved for certified accounts. Certify your account to set a consultation price."
     }
 }

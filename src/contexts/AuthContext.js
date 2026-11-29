@@ -11,6 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Toast from 'react-native-toast-message';
 import { API } from '../tools/constants';
 import { purchaseUrl } from '../utils/payment';
+import { activationBody } from '../utils/certification';
 import { buildSettingsPayload } from '../utils/settings';
 import i18next from '../services/i18next';
 
@@ -1060,7 +1061,9 @@ export const AuthProvider = ({ children }) => {
         try {
             const res = await axios.post(
                 purchaseUrl(API.boongo_url, user_id, target),
-                { transaction_type_id, other_phone, channel, app_url },
+                target?.kind === 'certification'
+                    ? activationBody({ months: target.id, method: target.method, phone: other_phone, channel, appUrl: app_url })
+                    : { transaction_type_id, other_phone, channel, app_url },
                 {
                     headers: {
                         'Authorization': `Bearer ${userInfo.api_token}`,
@@ -1075,7 +1078,8 @@ export const AuthProvider = ({ children }) => {
 
             const message = res.data?.message || 'Paiement initialisé.';
             const userData = res.data?.data?.user;
-            const paymentURLData = res.data?.data?.result_response?.url || '';
+            // Certification : l'adresse de la passerelle est dans data.url.
+            const paymentURLData = res.data?.data?.result_response?.url || res.data?.data?.url || '';
 
             if (paymentURLData) {
                 setPaymentURL(paymentURLData);

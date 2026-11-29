@@ -72,7 +72,7 @@ export default function MobileSubscribeScreen({ route }) {
     else {
       setError('');
       setSubmitting(true);
-      const result = await purchase(userInfo?.id, transactionTypeId, normalizedPhone, channel, WEB.boongo_url, target);
+      const result = await purchase(userInfo?.id, transactionTypeId, normalizedPhone, channel, WEB.boongo_url, target?.kind === 'certification' ? { ...target, method: 'mobile' } : target);
       setSubmitting(false);
       if (!result.success) setError(result.error || 'Le paiement n’a pas pu être initialisé.');
       else if (result.url) {

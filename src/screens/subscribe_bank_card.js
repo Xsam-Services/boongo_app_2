@@ -60,7 +60,7 @@ export default function BankCardSubscribeScreen({ route }) {
     else {
       setError('');
       setSubmitting(true);
-      const result = await purchase(userInfo?.id, transactionTypeId, null, provider, WEB.boongo_url, target);
+      const result = await purchase(userInfo?.id, transactionTypeId, null, provider, WEB.boongo_url, target?.kind === 'certification' ? { ...target, method: 'card' } : target);
       setSubmitting(false);
       if (!result.success) setError(result.error || 'Le paiement n’a pas pu être initialisé.');
       else {

@@ -619,5 +619,23 @@
                 "many": "{{ count }} membres ont publié des œuvres."
             }
         }
+    },
+    "certification": {
+        "title": "Certification du compte",
+        "lead": "Un compte certifié affiche un badge à côté de votre nom et peut publier des œuvres payantes. Choisissez un pack, puis payez par mobile money ou par carte.",
+        "cta": "Certifier mon compte",
+        "extend": "Prolonger la certification",
+        "badge": "Compte certifié",
+        "certified": "Votre compte est certifié.",
+        "not_certified": "Votre compte n’est pas encore certifié.",
+        "status_error": "Le statut de certification est indisponible pour le moment.",
+        "remaining": "Il reste {{count}} jour de certification.",
+        "remaining_plural": "Il reste {{count}} jours de certification.",
+        "ending_soon": "Votre certification touche à sa fin : pensez à la prolonger.",
+        "months": "{{count}} mois",
+        "months_plural": "{{count}} mois",
+        "choose": "Choisir ce pack",
+        "unavailable": "Les packs de certification ne sont pas disponibles pour le moment.",
+        "paid_notice": "Les œuvres payantes sont réservées aux comptes certifiés. Certifiez votre compte pour fixer un prix de consultation."
     }
 }

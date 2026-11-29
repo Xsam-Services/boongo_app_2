@@ -34,6 +34,7 @@ import VideoPlayerScreen from '../screens/video_screen';
 import SubscriptionScreen from '../screens/subscriptions';
 import MobileSubscribeScreen from '../screens/subscribe_mobile';
 import BankCardSubscribeScreen from '../screens/subscribe_bank_card';
+import CertificationScreen from '../screens/certification';
 
 import useColors from "../hooks/useColors";
 import { AboutBottomTabNavigation } from "./AboutBottomTabNavigation";
@@ -81,6 +82,7 @@ export const HomeStackNavigation = () => {
             <Stack.Screen name='Subscription' component={SubscriptionScreen} />
             <Stack.Screen name='MobileSubscribe' component={MobileSubscribeScreen} />
             <Stack.Screen name='BankCardSubscribe' component={BankCardSubscribeScreen} />
+            <Stack.Screen name='Certification' component={CertificationScreen} />
         </Stack.Navigator>
     );
 };
