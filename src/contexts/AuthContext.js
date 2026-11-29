@@ -74,28 +74,6 @@ export const AuthProvider = ({ children }) => {
         return 'fr';
     };
 
-    const getPushToken = async () => {
-        try {
-            const token = await messaging().getToken();
-
-            setPushToken(token);
-            await AsyncStorage.setItem('pushToken', token);
-
-        } catch (error) {
-            // If the user is logged in and the token does not exist, display the error
-            if (userInfo && Object.keys(userInfo).length > 0) {
-                Toast.show({
-                    type: 'error',
-                    text1: 'Erreur',
-                    text2: `Error retrieving push token: ${error}`,
-                    position: 'top'
-                });
-
-            }
-            // If the user is logged out, do not display anything
-        }
-    };
-
     const startRegister = (firstname, lastname, surname, gender, birthdate, city, address_1, address_2, p_o_box, email, phone, username, password, confirm_password, country_id, role_id, organization_id) => {
         setIsLoading(true);
         setRegisterError(null);
@@ -1252,7 +1230,6 @@ export const AuthProvider = ({ children }) => {
 
 
             setIsLoading(false);
-            getPushToken();
         }).catch(error => {
             if (error.response) {
                 // The request was made and the server responded with a status code
