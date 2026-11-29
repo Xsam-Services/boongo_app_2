@@ -622,7 +622,7 @@
     },
     "certification": {
         "title": "Certification ya compte",
-        "lead": "Compte oyo ezali certifiée ezalaka na badge pembeni ya kombo na yo mpe ekoki kotia ba œuvres ya kofuta. Pona pack moko, sima futa na mobile money to na carte.",
+        "lead": "Compte oyo ezali certifiée ezalaka na badge pembeni ya kombo na yo, na profil mpe na ba œuvres na yo. Pona pack moko, sima futa na mobile money to na carte.",
         "cta": "Certifier compte na ngai",
         "extend": "Bakisa certification",
         "badge": "Compte certifiée",
@@ -636,6 +636,6 @@
         "months_plural": "sanza {{count}}",
         "choose": "Pona pack oyo",
         "unavailable": "Ba packs ya certification ezali te sikoyo.",
-        "paid_notice": "Ba œuvres ya kofuta ezali kaka mpo na ba comptes certifiées. Certifier compte na yo mpo na kotia ntalo."
+        "paid_notice": "Certifier compte na yo : badge ya certification epesaka ba lecteurs ya ba œuvres na yo ya kofuta motema."
     }
 }

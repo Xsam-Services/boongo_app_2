@@ -622,7 +622,7 @@
     },
     "certification": {
         "title": "Account certification",
-        "lead": "A certified account shows a badge next to your name and can publish paid works. Choose a pack, then pay by mobile money or card.",
+        "lead": "A certified account shows a badge next to your name, on your profile and on your works. Choose a pack, then pay by mobile money or card.",
         "cta": "Certify my account",
         "extend": "Extend certification",
         "badge": "Certified account",
@@ -636,6 +636,6 @@
         "months_plural": "{{count}} months",
         "choose": "Choose this pack",
         "unavailable": "Certification packs are not available right now.",
-        "paid_notice": "Paid works are reserved for certified accounts. Certify your account to set a consultation price."
+        "paid_notice": "Certify your account: the certified badge reassures readers of your paid works."
     }
 }
