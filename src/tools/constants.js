@@ -68,5 +68,5 @@ export const WEB = {
 };
 
 export const PHONE = {
-    admin: '+243815737600'
+    admin: '+243813009918' // Call center Boongo
 };
