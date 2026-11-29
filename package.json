@@ -48,6 +48,7 @@
     "expo-splash-screen": "~57.0.6",
     "expo-sqlite": "~57.0.1",
     "expo-system-ui": "~57.0.2",
+    "expo-updates": "~57.0.29",
     "expo-video": "~57.0.3",
     "get-video-id": "^4.1.7",
     "i18next": "^26.3.6",

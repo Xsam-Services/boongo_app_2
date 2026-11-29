@@ -72,6 +72,10 @@
         "projectId": "bc9f3998-8c3b-4f2d-9730-d00e20e7b2ed"
       }
     },
-    "owner": "vander.codes"
+    "owner": "vander.codes",
+    "runtimeVersion": "1.3.3",
+    "updates": {
+      "url": "https://u.expo.dev/bc9f3998-8c3b-4f2d-9730-d00e20e7b2ed"
+    }
   }
 }
