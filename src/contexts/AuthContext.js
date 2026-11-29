@@ -12,6 +12,10 @@ import Toast from 'react-native-toast-message';
 import { API } from '../tools/constants';
 import { purchaseUrl } from '../utils/payment';
 import { buildSettingsPayload } from '../utils/settings';
+import i18next from '../services/i18next';
+
+// Traductions hors composant (messages d'erreur des appels API).
+const t = (...args) => i18next.t(...args);
 
 export const AuthContext = createContext();
 let onboardingCompletedCache = null;
@@ -652,9 +656,8 @@ export const AuthProvider = ({ children }) => {
     };
 
     const changeRole = (action, user_id, role_id) => {
-        setIsLoading(true);
 
-        axios.put(`${API.boongo_url}/user/update_role/${action}/${user_id}`, { role_id }, {
+        return axios.put(`${API.boongo_url}/user/update_role/${action}/${user_id}`, { role_id }, {
             headers: { 'Authorization': `Bearer ${userInfo.api_token}` }
         }).then(res => {
             const message = res.data.message;
@@ -671,7 +674,6 @@ export const AuthProvider = ({ children }) => {
             });
 
 
-            setIsLoading(false);
 
         }).catch(error => {
             if (error.response) {
@@ -703,14 +705,12 @@ export const AuthProvider = ({ children }) => {
                 });
             }
 
-            setIsLoading(false);
         });
     };
 
     const changeOrganization = (user_id, organization_id) => {
-        setIsLoading(true);
 
-        axios.put(`${API.boongo_url}/user/update_organization/${user_id}`, { organization_id }, {
+        return axios.put(`${API.boongo_url}/user/update_organization/${user_id}`, { organization_id }, {
             headers: { 'Authorization': `Bearer ${userInfo.api_token}` }
         }).then(res => {
             const message = res.data.message;
@@ -727,7 +727,6 @@ export const AuthProvider = ({ children }) => {
             });
 
 
-            setIsLoading(false);
 
         }).catch(error => {
             if (error.response) {
@@ -759,14 +758,12 @@ export const AuthProvider = ({ children }) => {
                 });
             }
 
-            setIsLoading(false);
         });
     };
 
     const changeStatus = (user_id, status_id) => {
-        setIsLoading(true);
 
-        axios.put(`${API.boongo_url}/user/switch_status/${user_id}/${status_id}`, null, {
+        return axios.put(`${API.boongo_url}/user/switch_status/${user_id}/${status_id}`, null, {
             headers: { 'Authorization': `Bearer ${userInfo.api_token}` }
         }).then(res => {
             const message = res.data.message;
@@ -783,7 +780,6 @@ export const AuthProvider = ({ children }) => {
             });
 
 
-            setIsLoading(false);
 
         }).catch(error => {
             if (error.response) {
@@ -815,12 +811,10 @@ export const AuthProvider = ({ children }) => {
                 });
             }
 
-            setIsLoading(false);
         });
     };
 
     const activateSubscriptionByCode = async (user_id, code, partner_id) => {
-        setIsLoading(true);
 
         // Retourne toujours une promesse
         return axios.put(`${API.boongo_url}/activation_code/activate_subscription/${user_id}/${code}/${partner_id}`, null, {
@@ -843,7 +837,6 @@ export const AuthProvider = ({ children }) => {
 
                 }
 
-                setIsLoading(false);
 
                 return isCodeActive; // Return true if the code is active
             })
@@ -877,7 +870,6 @@ export const AuthProvider = ({ children }) => {
                     });
                 }
 
-                setIsLoading(false);
 
                 // If an error occurs, we return false
                 return false;
@@ -1032,124 +1024,51 @@ export const AuthProvider = ({ children }) => {
         });
     };
 
-    const addToCart = (entity, user_id, work_id, subscription_id) => {
-        setIsLoading(true);
-
-        axios.post(`${API.boongo_url}/cart/add_to_cart/${entity}`, { user_id, work_id, subscription_id }, {
-            headers: { 'Authorization': `Bearer ${userInfo.api_token}`, 'X-localization': getLanguage(), }
-        }).then(res => {
-            const success = res.data.success;
-
-            if (success) {
-                const message = res.data.message;
-                const userData = res.data.data;
-
-                setUserInfo(userData);
-
-                AsyncStorage.setItem('userInfo', JSON.stringify(userData));
-                Toast.show({
-                    type: 'success',
-                    text1: 'Succès',
-                    text2: message,
-                    position: 'top'
-                });
-
-
-                setIsLoading(false);
-            }
-
-        }).catch(error => {
-            if (error.response) {
-                // The request was made and the server responded with a status code
-                Toast.show({
-                    type: 'error',
-                    text1: 'Erreur',
-                    text2: error.response.data.message || error.response.data,
-                    position: 'top'
-                });
-
-
-            } else if (error.request) {
-                // The request was made but no response was received
-                Toast.show({
-                    type: 'error',
-                    text1: 'Erreur',
-                    text2: t('error') + ' ' + t('error_message.no_server_response'),
-                    position: 'top'
-                });
-
-            } else {
-                // An error occurred while configuring the query
-                Toast.show({
-                    type: 'error',
-                    text1: 'Erreur',
-                    text2: `${error}`,
-                    position: 'top'
-                });
-            }
-
-            setIsLoading(false);
-        });
+    // Panier / favoris : pas de chargement global (sinon tous les boutons et listes
+    // de l'app affichent un indicateur). Renvoie true si l'opération a réussi ;
+    // l'appelant gère son propre état de chargement.
+    const showCartError = error => {
+        let text2;
+        if (error?.response) text2 = error.response.data?.message || `${error.response.data}`;
+        else if (error?.request) text2 = t('error') + ' ' + t('error_message.no_server_response');
+        else text2 = error?.message || `${error}`;
+        Toast.show({ type: 'error', text1: 'Erreur', text2, position: 'top' });
     };
 
-    const removeFromCart = (cart_id, work_id, subscription_id) => {
-        setIsLoading(true);
+    const applyCartResponse = res => {
+        if (!res.data?.success) {
+            showCartError(new Error(res.data?.message || t('error_message.no_server_response')));
+            return false;
+        }
+        const userData = res.data.data;
+        setUserInfo(userData);
+        AsyncStorage.setItem('userInfo', JSON.stringify(userData));
+        Toast.show({ type: 'success', text1: 'Succès', text2: res.data.message, position: 'top' });
+        return true;
+    };
 
-        axios.put(`${API.boongo_url}/cart/remove_from_cart/${cart_id}`, { work_id, subscription_id }, {
-            headers: { 'Authorization': `Bearer ${userInfo.api_token}` }
-        }).then(res => {
-            const success = res.data.success;
+    const addToCart = async (entity, user_id, work_id, subscription_id) => {
+        try {
+            const res = await axios.post(`${API.boongo_url}/cart/add_to_cart/${entity}`, { user_id, work_id, subscription_id }, {
+                headers: { 'Authorization': `Bearer ${userInfo.api_token}`, 'X-localization': getLanguage(), }
+            });
+            return applyCartResponse(res);
+        } catch (error) {
+            showCartError(error);
+            return false;
+        }
+    };
 
-            if (success) {
-                const message = res.data.message;
-                const userData = res.data.data;
-
-                setUserInfo(userData);
-
-                AsyncStorage.setItem('userInfo', JSON.stringify(userData));
-                Toast.show({
-                    type: 'success',
-                    text1: 'Succès',
-                    text2: message,
-                    position: 'top'
-                });
-
-
-                setIsLoading(false);
-            }
-
-        }).catch(error => {
-            if (error.response) {
-                // The request was made and the server responded with a status code
-                Toast.show({
-                    type: 'error',
-                    text1: 'Erreur',
-                    text2: error.response.data.message || error.response.data,
-                    position: 'top'
-                });
-
-
-            } else if (error.request) {
-                // The request was made but no response was received
-                Toast.show({
-                    type: 'error',
-                    text1: 'Erreur',
-                    text2: t('error') + ' ' + t('error_message.no_server_response'),
-                    position: 'top'
-                });
-
-            } else {
-                // An error occurred while configuring the query
-                Toast.show({
-                    type: 'error',
-                    text1: 'Erreur',
-                    text2: `${error}`,
-                    position: 'top'
-                });
-            }
-
-            setIsLoading(false);
-        });
+    const removeFromCart = async (cart_id, work_id, subscription_id) => {
+        try {
+            const res = await axios.put(`${API.boongo_url}/cart/remove_from_cart/${cart_id}`, { work_id, subscription_id }, {
+                headers: { 'Authorization': `Bearer ${userInfo.api_token}` }
+            });
+            return applyCartResponse(res);
+        } catch (error) {
+            showCartError(error);
+            return false;
+        }
     };
 
     const purchase = async (user_id, transaction_type_id, other_phone, channel, app_url, target = null) => {
@@ -1157,7 +1076,6 @@ export const AuthProvider = ({ children }) => {
             return { success: false, error: t('error_message.missing_parameters') };
         }
 
-        setIsLoading(true);
         setPaymentURL('');
         await AsyncStorage.removeItem('paymentURL');
 
@@ -1200,15 +1118,13 @@ export const AuthProvider = ({ children }) => {
             Toast.show({ type: 'error', text1: 'Erreur', text2: message, position: 'top' });
             return { success: false, error: message };
         } finally {
-            setIsLoading(false);
         }
     };
 
     const addMembership = (user_id, event_id) => {
-        setIsLoading(true);
 
         // If user is not a member, add membership
-        axios.put(`${API.boongo_url}/user/update_user_membership/event/${event_id}/add/${user_id}`, null, {
+        return axios.put(`${API.boongo_url}/user/update_user_membership/event/${event_id}/add/${user_id}`, null, {
             headers: { 'Authorization': `Bearer ${userInfo.api_token}`, 'X-localization': getLanguage() }
         }).then(res => {
             // Update membership status
@@ -1229,10 +1145,8 @@ export const AuthProvider = ({ children }) => {
                 });
 
 
-                setIsLoading(false);
             }
 
-            setIsLoading(false);
         }).catch(error => {
             if (error.response) {
                 Toast.show({
@@ -1260,15 +1174,13 @@ export const AuthProvider = ({ children }) => {
                 });
             }
 
-            setIsLoading(false);
         });
     };
 
     const removeMembership = (user_id, event_id) => {
-        setIsLoading(true);
 
         // If user is already member, withdraw membership
-        axios.put(`${API.boongo_url}/user/update_user_membership/event/${event_id}/remove/${user_id}`, null, {
+        return axios.put(`${API.boongo_url}/user/update_user_membership/event/${event_id}/remove/${user_id}`, null, {
             headers: { 'Authorization': `Bearer ${userInfo.api_token}`, 'X-localization': getLanguage() }
         }).then(res => {
             // Update membership status
@@ -1289,10 +1201,8 @@ export const AuthProvider = ({ children }) => {
                 });
 
 
-                setIsLoading(false);
             }
 
-            setIsLoading(false);
         }).catch(error => {
             if (error.response) {
                 Toast.show({
@@ -1320,7 +1230,6 @@ export const AuthProvider = ({ children }) => {
                 });
             }
 
-            setIsLoading(false);
         });
     };
 

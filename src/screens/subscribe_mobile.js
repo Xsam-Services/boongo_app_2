@@ -21,7 +21,7 @@ const OPERATORS = [
 export default function MobileSubscribeScreen({ route }) {
   const colors = useColors();
   const navigation = useNavigation();
-  const { userInfo, purchase, resetPaymentURL, isLoading } = useContext(AuthContext);
+  const { userInfo, purchase, resetPaymentURL } = useContext(AuthContext);
   const { amount, currency, target } = route.params || {};
   const initialPhone = useMemo(() => {
     const code = userInfo?.country?.country_phone_code || '';
@@ -136,8 +136,8 @@ export default function MobileSubscribeScreen({ route }) {
             <Text style={[styles.label, { color: colors.black }]}>Numéro avec indicatif</Text>
             <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" placeholder="+243…" placeholderTextColor={colors.dark} style={[styles.input, { color: colors.black, backgroundColor: colors.light, borderColor: colors.light_secondary }]} />
             {error ? <Text accessibilityLiveRegion="polite" style={[styles.error, { color: colors.danger, backgroundColor: colors.light_danger }]}>{error}</Text> : null}
-            <TouchableOpacity disabled={submitting || isLoading || loadingType} onPress={submit} style={[styles.primaryButton, { backgroundColor: colors.primary, opacity: submitting || isLoading || loadingType ? 0.6 : 1 }]}>
-              {submitting || isLoading ? <ActivityIndicator color="#fff" /> : <><Text style={styles.primaryButtonText}>Continuer</Text><Icon name="arrow-right" size={20} color="#fff" /></>}
+            <TouchableOpacity disabled={submitting || loadingType} onPress={submit} style={[styles.primaryButton, { backgroundColor: colors.primary, opacity: submitting || loadingType ? 0.6 : 1 }]}>
+              {submitting ? <ActivityIndicator color="#fff" /> : <><Text style={styles.primaryButtonText}>Continuer</Text><Icon name="arrow-right" size={20} color="#fff" /></>}
             </TouchableOpacity>
             <TouchableOpacity onPress={() => navigation.replace('BankCardSubscribe', { amount, currency, target })} style={[styles.secondaryButton, { borderColor: colors.primary }]}><Icon name="credit-card-outline" size={20} color={colors.primary} /><Text style={[styles.secondaryButtonText, { color: colors.primary }]}>Payer autrement</Text></TouchableOpacity>
           </View>

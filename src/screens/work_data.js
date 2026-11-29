@@ -33,7 +33,6 @@ const WorkDataScreen = ({ route, navigation }) => {
     userInfo,
     addToCart,
     removeFromCart,
-    isLoading,
     resetPaymentURL,
     validateSubscription,
     invalidateSubscription,
@@ -48,6 +47,8 @@ const WorkDataScreen = ({ route, navigation }) => {
   const [likeId, setLikeId] = useState(null);
   const [likeCount, setLikeCount] = useState(0);
   const [likeUpdating, setLikeUpdating] = useState(false);
+  const [favoriteUpdating, setFavoriteUpdating] = useState(false);
+  const [cartUpdating, setCartUpdating] = useState(false);
   const [price, setPrice] = useState('');
 
   const formatPrice = useCallback(async workData => {
@@ -205,15 +206,29 @@ const WorkDataScreen = ({ route, navigation }) => {
   const ownerName = work?.user_id ? [owner?.firstname, owner?.lastname].filter(Boolean).join(' ') : owner?.org_name;
   const ownerImage = sanitizeImageUri(work?.user_id ? owner?.avatar_url : owner?.cover_url);
 
-  const handleFavoriteToggle = () => {
-    if (!work?.id || !userInfo?.id) return;
-    if (isFavorite) {
-      const cartId = userInfo?.favorite_works_cart?.id;
-      if (cartId) removeFromCart(cartId, work.id, null);
-      return;
+  const handleFavoriteToggle = async () => {
+    if (!work?.id || !userInfo?.id || favoriteUpdating) return;
+    const cartId = userInfo?.favorite_works_cart?.id;
+    if (isFavorite && !cartId) return;
+    setFavoriteUpdating(true);
+    try {
+      if (isFavorite) await removeFromCart(cartId, work.id, null);
+      else await addToCart('favorite', userInfo.id, work.id, null);
+    } finally {
+      setFavoriteUpdating(false);
     }
-    addToCart('favorite', userInfo.id, work.id, null);
   };
+
+  const handleAddConsultationToCart = async () => {
+    if (!work?.id || cartUpdating) return;
+    setCartUpdating(true);
+    try {
+      await addToCart('consultation', userInfo.id, work.id, null);
+    } finally {
+      setCartUpdating(false);
+    }
+  };
+
 
   const openOwner = () => {
     if (!owner?.id) return;
@@ -290,8 +305,8 @@ const WorkDataScreen = ({ route, navigation }) => {
               <Text style={[styles.alreadyOrderedText, { color: COLORS.dark }]}>{t('already_ordered')}</Text>
             </View>
           ) : (
-            <TouchableOpacity style={[styles.primaryAction, { backgroundColor: COLORS.success }]} onPress={() => addToCart('consultation', userInfo.id, work.id, null)}>
-              <Icon name="cart-plus" size={18} color="#ffffff" />
+            <TouchableOpacity style={[styles.primaryAction, { backgroundColor: COLORS.success }]} disabled={cartUpdating} onPress={handleAddConsultationToCart}>
+              {cartUpdating ? <ActivityIndicator size="small" color="#ffffff" /> : <Icon name="cart-plus" size={18} color="#ffffff" />}
               <Text style={styles.primaryActionText}>{t('add_to_cart')}</Text>
             </TouchableOpacity>
           )}
@@ -371,11 +386,11 @@ const WorkDataScreen = ({ route, navigation }) => {
             <TouchableOpacity
               style={[styles.favoriteButton, { backgroundColor: isFavorite ? COLORS.light_primary : COLORS.white, borderColor: isFavorite ? COLORS.primary : COLORS.light_secondary }]}
               onPress={handleFavoriteToggle}
-              disabled={isLoading}
+              disabled={favoriteUpdating}
               accessibilityLabel={isFavorite ? t('remove_from_favorites') : t('add_to_favorite')}
               accessibilityState={{ selected: isFavorite }}
             >
-              {isLoading ? <ActivityIndicator size="small" color={COLORS.primary} /> : (
+              {favoriteUpdating ? <ActivityIndicator size="small" color={COLORS.primary} /> : (
                 <>
                   <Icon name={isFavorite ? 'bookmark' : 'bookmark-outline'} size={19} color={COLORS.primary} />
                   <Text style={[styles.favoriteText, { color: COLORS.primary }]}>{isFavorite ? t('in_favorites') : t('add_to_favorite')}</Text>

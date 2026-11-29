@@ -23,7 +23,8 @@ const MediaItemComponent = ({ item }) => {
   const COLORS = useColors();
   const navigation = useNavigation();
   const { t } = useTranslation();
-  const { addToCart, isLoading, removeFromCart, userInfo } = useContext(AuthContext);
+  const { addToCart, removeFromCart, userInfo } = useContext(AuthContext);
+  const [favoriteUpdating, setFavoriteUpdating] = useState(false);
   const isAd = item.id === 'ad';
   const isFavorite = userInfo?.favorite_works?.some((work) => work.id === item.id);
   const imageUri = item.photo_url || item.images?.find((image) => image.type?.alias === 'image_file')?.file_url || item.images?.find((image) => image.file_url)?.file_url;
@@ -47,13 +48,17 @@ const MediaItemComponent = ({ item }) => {
     }
   };
 
-  const toggleFavorite = () => {
-    if (isFavorite) {
-      const cartId = userInfo?.favorite_works_cart?.id;
-      if (cartId) removeFromCart(cartId, item.id, null);
-      return;
+  const toggleFavorite = async () => {
+    if (favoriteUpdating) return;
+    const cartId = userInfo?.favorite_works_cart?.id;
+    if (isFavorite && !cartId) return;
+    setFavoriteUpdating(true);
+    try {
+      if (isFavorite) await removeFromCart(cartId, item.id, null);
+      else await addToCart('favorite', userInfo.id, item.id, null);
+    } finally {
+      setFavoriteUpdating(false);
     }
-    addToCart('favorite', userInfo.id, item.id, null);
   };
 
   const toggleLike = async () => {
@@ -156,11 +161,11 @@ const MediaItemComponent = ({ item }) => {
               accessibilityRole="button"
               accessibilityState={{ selected: isFavorite }}
               activeOpacity={0.75}
-              disabled={isLoading}
+              disabled={favoriteUpdating}
               onPress={(event) => handleActionPress(event, toggleFavorite)}
               style={[styles.favoriteButton, { backgroundColor: isFavorite ? COLORS.light_primary : COLORS.white, borderColor: isFavorite ? COLORS.primary : COLORS.light_secondary }]}
             >
-              {isLoading ? <ActivityIndicator size="small" color={COLORS.primary} /> : (
+              {favoriteUpdating ? <ActivityIndicator size="small" color={COLORS.primary} /> : (
                 <>
                   <Icon name={isFavorite ? 'bookmark' : 'bookmark-outline'} size={17} color={COLORS.primary} />
                   <Text style={[styles.favoriteText, { color: COLORS.primary }]}>{isFavorite ? t('favorite_added_short') : t('favorite_short')}</Text>

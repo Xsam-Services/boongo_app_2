@@ -21,7 +21,7 @@ const PROVIDERS = [
 export default function BankCardSubscribeScreen({ route }) {
   const colors = useColors();
   const navigation = useNavigation();
-  const { userInfo, purchase, resetPaymentURL, isLoading } = useContext(AuthContext);
+  const { userInfo, purchase, resetPaymentURL } = useContext(AuthContext);
   const { amount, currency, target } = route.params || {};
   const [provider, setProvider] = useState('');
   const [transactionTypeId, setTransactionTypeId] = useState(null);
@@ -104,8 +104,8 @@ export default function BankCardSubscribeScreen({ route }) {
             ))}
           </View>
           {error ? <Text accessibilityLiveRegion="polite" style={[styles.error, { color: colors.danger, backgroundColor: colors.light_danger }]}>{error}</Text> : null}
-          <TouchableOpacity disabled={submitting || isLoading || loadingType} onPress={submit} style={[styles.primaryButton, { backgroundColor: colors.primary, opacity: submitting || isLoading || loadingType ? 0.6 : 1 }]}>
-            {submitting || isLoading ? <ActivityIndicator color="#fff" /> : <><Text style={styles.primaryButtonText}>Ouvrir le paiement sécurisé</Text><Icon name="open-in-new" size={19} color="#fff" /></>}
+          <TouchableOpacity disabled={submitting || loadingType} onPress={submit} style={[styles.primaryButton, { backgroundColor: colors.primary, opacity: submitting || loadingType ? 0.6 : 1 }]}>
+            {submitting ? <ActivityIndicator color="#fff" /> : <><Text style={styles.primaryButtonText}>Ouvrir le paiement sécurisé</Text><Icon name="open-in-new" size={19} color="#fff" /></>}
           </TouchableOpacity>
           <TouchableOpacity onPress={() => navigation.replace('MobileSubscribe', { amount, currency, target })} style={[styles.secondaryButton, { borderColor: colors.primary }]}><Icon name="cellphone" size={20} color={colors.primary} /><Text style={[styles.secondaryButtonText, { color: colors.primary }]}>Payer par Mobile Money</Text></TouchableOpacity>
         </View>

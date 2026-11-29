@@ -38,11 +38,12 @@ const SubscriptionCard = ({ item, displayPrice, inCart, busy, onToggle, onBuy, c
 export default function SubscriptionScreen({ route }) {
   const colors = useColors();
   const navigation = useNavigation();
-  const { userInfo, activateSubscriptionByCode, addToCart, removeFromCart, isLoading } = useContext(AuthContext);
+  const { userInfo, activateSubscriptionByCode, addToCart, removeFromCart } = useContext(AuthContext);
   const mode = route.params?.object === 'activation' ? 'activation' : 'subscription';
   const itemId = route.params?.itemId;
   const [subscriptions, setSubscriptions] = useState({});
   const [prices, setPrices] = useState({});
+  const [pendingOfferId, setPendingOfferId] = useState(null);
   const [loading, setLoading] = useState(mode === 'subscription');
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -109,6 +110,7 @@ export default function SubscriptionScreen({ route }) {
 
   const categories = Object.entries(subscriptions);
   const toggleOffer = (offer, inCart) => {
+    if (pendingOfferId) return;
     setError('');
     if (inCart) {
       const cartId = userInfo?.unpaid_subscription_cart?.id;
@@ -116,9 +118,11 @@ export default function SubscriptionScreen({ route }) {
         setError('Le panier d’abonnements est introuvable. Actualisez votre compte.');
         return;
       }
-      removeFromCart(cartId, null, offer.id);
+      setPendingOfferId(offer.id);
+      removeFromCart(cartId, null, offer.id).finally(() => setPendingOfferId(null));
     } else {
-      addToCart('subscription', userInfo.id, null, offer.id);
+      setPendingOfferId(offer.id);
+      addToCart('subscription', userInfo.id, null, offer.id).finally(() => setPendingOfferId(null));
     }
   };
 
@@ -161,8 +165,8 @@ export default function SubscriptionScreen({ route }) {
             </ScrollView>
             <Text style={[styles.label, { color: colors.black }]}>Code d’activation</Text>
             <TextInput autoCapitalize="characters" autoCorrect={false} value={code} onChangeText={setCode} placeholder="Saisissez votre code" placeholderTextColor={colors.dark} style={[styles.input, { color: colors.black, borderColor: colors.light_secondary, backgroundColor: colors.light }]} />
-            <TouchableOpacity disabled={submitting || isLoading} onPress={activate} style={[styles.primaryButton, { backgroundColor: colors.primary, opacity: submitting || isLoading ? 0.6 : 1 }]}>
-              {submitting || isLoading ? <ActivityIndicator color="#fff" /> : <><Text style={styles.primaryButtonText}>Activer</Text><Icon name="arrow-right" size={20} color="#fff" /></>}
+            <TouchableOpacity disabled={submitting} onPress={activate} style={[styles.primaryButton, { backgroundColor: colors.primary, opacity: submitting ? 0.6 : 1 }]}>
+              {submitting ? <ActivityIndicator color="#fff" /> : <><Text style={styles.primaryButtonText}>Activer</Text><Icon name="arrow-right" size={20} color="#fff" /></>}
             </TouchableOpacity>
             <TouchableOpacity onPress={() => navigation.replace('Subscription', { object: 'subscription', itemId })} style={styles.textButton}><Text style={[styles.textButtonLabel, { color: colors.primary }]}>Voir les abonnements</Text></TouchableOpacity>
           </View>
@@ -175,7 +179,7 @@ export default function SubscriptionScreen({ route }) {
                 <Text style={[styles.sectionTitle, { color: colors.black }]}>{category}</Text>
                 {(offers || []).map(offer => {
                   const inCart = Boolean(userInfo?.unpaid_subscriptions?.some(subscription => subscription.id === offer.id));
-                  return <SubscriptionCard key={offer.id} item={offer} displayPrice={prices[`${category}-${offer.id}`] || formatPrice(offer.price, offer.currency?.currency_acronym)} inCart={inCart} busy={isLoading} onToggle={() => toggleOffer(offer, inCart)} onBuy={() => navigation.navigate('MobileSubscribe', { amount: offer.price, currency: offer.currency?.currency_acronym, target: { kind: 'subscription', id: offer.id } })} colors={colors} />;
+                  return <SubscriptionCard key={offer.id} item={offer} displayPrice={prices[`${category}-${offer.id}`] || formatPrice(offer.price, offer.currency?.currency_acronym)} inCart={inCart} busy={pendingOfferId === offer.id} onToggle={() => toggleOffer(offer, inCart)} onBuy={() => navigation.navigate('MobileSubscribe', { amount: offer.price, currency: offer.currency?.currency_acronym, target: { kind: 'subscription', id: offer.id } })} colors={colors} />;
                 })}
               </View>
             ))}
